@@ -77,5 +77,25 @@
                 {{localeMenu}}
             </div>
         </div>
+
+        <script>
+            const errorMessageRequest = new XMLHttpRequest();
+
+            errorMessageRequest.addEventListener("load", function () {
+                if (this.status !== 200) return;
+
+                const errorMessage = this.responseText;
+                if (!errorMessage) return;
+
+                const errorMessageElement = document.createElement("div");
+                errorMessageElement.className = "error-message";
+                errorMessageElement.textContent = "✖ Updates paused until error resolved: " + errorMessage;
+
+                document.body.prepend(errorMessageElement);
+            });
+
+            errorMessageRequest.open("GET", "error-message.txt");
+            errorMessageRequest.send();
+        </script>
     </body>
 </html>

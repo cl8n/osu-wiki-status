@@ -131,6 +131,12 @@ footer div {
 	display: none;
 }
 
+.error-message {
+    color: #e11;
+    margin: 0 auto 1em;
+    max-width: 1000px;
+}
+
 .icon {
     -ms-interpolation-mode: nearest-neighbor;
     image-rendering: -moz-crisp-edges;
