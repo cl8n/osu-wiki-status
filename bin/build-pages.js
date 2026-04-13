@@ -16,8 +16,8 @@ if (updateOnly) {
 	process.argv.splice(updateOnlyPosition, 1);
 }
 
-if (process.argv.length !== 5) {
-	console.error('Usage: npm run build -- [--update-only] <osu-wiki directory> <output directory> <public error message file>');
+if (process.argv.length !== 4) {
+	console.error('Usage: npm run build -- [--update-only] <osu-wiki directory> <output directory>');
 	process.exit(1);
 }
 
@@ -28,7 +28,6 @@ if (!process.env.GITHUB_TOKEN) {
 
 const osuWiki = new OsuWiki(process.argv[2]);
 const outputDirectory = process.argv[3];
-const errorMessageFile = process.argv[4];
 
 if (updateOnly && !await osuWiki.checkAndMergeUpdates()) {
 	process.exit(1);
@@ -115,15 +114,15 @@ try {
     }
 } catch (error) {
     if (error instanceof GitBadObjectError) {
-        await writeFile(errorMessageFile, `Git object "${error.hash}" not found. This usually means an "outdated_since" value was updated incorrectly`);
+        await writePublicErrorMessage(`Git object "${error.hash}" not found. This usually means an "outdated_since" value was updated incorrectly`);
         process.exit(1);
     }
 
-    await writeFile(errorMessageFile, 'Unknown error (contact operator)');
+    await writePublicErrorMessage('Unknown error (contact operator)');
     throw error;
 }
 
-await writeFile(errorMessageFile, '');
+await writePublicErrorMessage('');
 
 await writeFile(
     join(outputDirectory, 'diff-not-found.html'),
@@ -163,4 +162,11 @@ function github(uri) {
         })
             .on('error', reject);
     });
+}
+
+/**
+ * @param {Parameters<typeof writeFile>[1]} data
+ */
+function writePublicErrorMessage(data) {
+    return writeFile(join(outputDirectory, 'error-message.txt'), data);
 }
